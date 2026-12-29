@@ -121,6 +121,7 @@
     MR.storage.set(KEY_CURRENT, classNo);
     changed();
     if (!resumed && MR.log && MR.log.event) {
+      MR.log.unlockAll(classNo);        /* the stages this pupil finished in an earlier game were read-only */
       MR.log.event('start', 'session', { seed: cur.seed, difficulty: cur.difficulty, items: MR.data.sessionFacts() });
     }
     return { resumed: resumed, session: cur };

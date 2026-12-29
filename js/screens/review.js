@@ -14,7 +14,7 @@
   function transcript(classNo) {
     var wrap = el('div', { class: 'mr-review__chats' });
     MR.data.items.forEach(function (it) {
-      var turns = MR.log.forStudent(classNo, { stage: 'ask', item_id: it.id, event: 'turn' });
+      var turns = MR.log.forGame(classNo, { stage: 'ask', item_id: it.id, event: 'turn' });
       var icon = el('canvas', { width: 16, height: 16, class: 'mr-review__icon' });
       MR.render.drawItemIcon(icon, it.id);
       var box = el('div', { class: 'mr-review__chat' }, [el('h4', { class: 'mr-review__chathead' }, [icon, ' ' + it.noun])]);
@@ -37,7 +37,7 @@
     scenes.push(sc);
     sc.setPip(mz.start.x, mz.start.y, mz.start.facing);
     sc.setTrail(trail);
-    var said = MR.log.forStudent(s.class_no, { stage: 'guide', route_id: rid, event: 'turn' });
+    var said = MR.log.forGame(s.class_no, { stage: 'guide', route_id: rid, event: 'turn' });
     var words = el('ol', { class: 'mr-review__words' });
     said.forEach(function (t) { words.appendChild(el('li', { text: t.sent_text })); });
     var play = ui.button('Watch again', function () {
@@ -59,7 +59,7 @@
       var s = MR.state.get();
       if (!s) { MR.go('start'); return; }
       ui.topbar.setStage('Look back');
-      var entries = MR.log.forStudent(s.class_no);
+      var entries = MR.log.forGame(s.class_no);
       var answers = {};
       var form = el('div', { class: 'mr-review__cando' });
       var doneBtn = ui.button('I’m done', submit, 'primary big');

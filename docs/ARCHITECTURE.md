@@ -60,7 +60,7 @@ MR.render.createScene(container, map, opts) -> scene: setPip, walk(path)->Promis
     setHighlights, setMarkers, onTileClick, setTrail, pickupItem, burst, tileRect, debugState, destroy
 MR.render.drawPortrait(canvas, 'neutral'|'happy'|'confused'|'thinking'|'surprised')
 
-MR.log.askTurn / goChoice / guideTurn / hint / event / lockStage / aggregate / toCSV / exportJSON / importJSON
+MR.log.askTurn / goChoice / guideTurn / hint / event / lockStage / unlockAll / forGame / aggregate / toCSV / exportJSON / importJSON
 ```
 
 ## Fact types and card slots

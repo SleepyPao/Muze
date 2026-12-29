@@ -310,3 +310,34 @@ test('log: "Which one is it?" - only the first tap per thing counts', () => {
   assert.equal(row.claims_first_correct, 1);
   assert.equal(row.claim_attempts, 3);
 });
+
+test('"Start again" with the same class number: the new game is logged again and old records stay', () => {
+  const MR = fresh(), S = MR.state, L = MR.log;
+  const play = () => L.guideTurn({ route_id: 'r3', maze_id: 'r3_standard', sent_text: 'go', parsed_actions: [{ type: 'forward' }] });
+  S.begin('5A-12', 'standard', { seed: 1 }); S.begin('5A-13', 'standard', { seed: 1 });
+  L.lockStage('guide', 'r3', '5A-13');
+  S.begin('5A-12', 'standard');
+  assert.ok(play());
+  L.lockStage('guide', 'r3');
+  S.begin('5A-12', 'standard');
+  assert.equal(play(), null, 'going on with a saved game: a finished stage stays read-only');
+  S.begin('5A-12', 'standard', { fresh: true, seed: 2 });
+  assert.equal(L.forGame('5A-12', { stage: 'guide' }).length, 0, 'nothing of the old game');
+  assert.ok(play(), 'the new game is logged');
+  assert.equal(L.forGame('5A-12', { stage: 'guide' }).length, 1);
+  assert.equal(L.forStudent('5A-12', { stage: 'guide' }).length, 2, 'old records are kept');
+  assert.equal(L.isLocked('guide', 'r3', '5A-13'), true, 'another pupil is not touched');
+});
+
+test('replay() shows the newest game only: a route finished in an earlier game is not finished in the new one', () => {
+  const MR = fresh(), at = (n) => '2026-01-01T00:00:0' + n + '.000Z';
+  const mz = MR.data.guideMazes.r3.standard;
+  const walk = MR.data.guideSolution(mz).map((a) => (a.type === 'turn' ? { type: 'turn', dir: a.dir, whose: 'your' } : a));
+  const old = { stage: 'guide', event: 'turn', route_id: 'r3', maze_id: mz.id, sent_text: 'x', parsed_actions: walk, engine: 3, timestamp: at(1) };
+  const next = { stage: 'start', event: 'session', timestamp: at(2) };
+  assert.equal(MR.guide.replay([old]).r3.reached, true);
+  assert.deepEqual(MR.guide.replay([old, next]), {});
+  const one = Object.assign({}, old, { parsed_actions: [{ type: 'forward' }], timestamp: at(3) });
+  const r = MR.guide.replay([old, next, one]).r3;
+  assert.equal(r.reached, false); assert.equal(r.instructions, 1);
+});

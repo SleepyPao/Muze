@@ -140,6 +140,13 @@
     load();
     return !!db.locks[lockKey(classNo || classNoNow(), stage, scope)];
   };
+  /** A NEW game of the same pupil ("Start again" on the start page): its stages can be written again. Old records stay. */
+  log.unlockAll = function (classNo) {
+    load();
+    var head = MR.util.normClassNo(classNo) + '|';
+    Object.keys(db.locks).forEach(function (k) { if (k.indexOf(head) === 0) delete db.locks[k]; });
+    persist();
+  };
 
   /* ------------------------------------------------------------------ reading */
   /** All records (copies), oldest first. */
@@ -152,6 +159,17 @@
       for (var k in filter) if (e[k] !== filter[k]) return false;
       return true;
     }).map(MR.util.clone);
+  };
+  /** Like forStudent, but only the pupil's newest game (records since the last 'session' record). A log from before
+   *  games had a 'session' record counts as one game. */
+  log.forGame = function (classNo, filter) {
+    var list = log.forStudent(classNo), from = 0;
+    list.forEach(function (e, i) { if (e.stage === 'start' && e.event === 'session') from = i; });
+    filter = filter || {};
+    return list.slice(from).filter(function (e) {
+      for (var k in filter) if (e[k] !== filter[k]) return false;
+      return true;
+    });
   };
   /** The game content a pupil played (the newest 'session' record): {seed, difficulty,
    *  items:[{id, colour, name, place, slots:[3 kinds], facts:{kind: sentence}}]} (older logs: {id, colour, name, look, place}),

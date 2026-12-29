@@ -208,7 +208,8 @@
 
   /**
    * Rebuild each route's walk from log records alone (works on imported logs too): every Guide turn's
-   * parsed_actions are executed again on a fresh run; a 'restart' event starts a new run.
+   * parsed_actions are executed again on a fresh run; a 'restart' event starts a new run,
+   * and a 'session' record (a new game of the same pupil) starts everything again.
    * The Guide screen uses the same function to go on after a page reload, so the pupil, the Review screen and the
    * teacher always see the same walk.
    * @param {Array} entries  log records of ONE pupil (any order)
@@ -230,6 +231,7 @@
     }
     (entries || []).slice().sort(function (a, b) { return a.timestamp < b.timestamp ? -1 : (a.timestamp > b.timestamp ? 1 : 0); })
       .forEach(function (e) {
+        if (e.stage === 'start' && e.event === 'session') { out = {}; st = {}; return; }   /* a new game: only the newest one is shown */
         if (e.stage !== 'guide' || !e.route_id) return;
         var rid = e.route_id, mz = findMaze(e.maze_id, rid);
         if (!mz) return;

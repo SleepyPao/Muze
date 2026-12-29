@@ -142,7 +142,7 @@
       /** Go on where the pupil stopped: the run is rebuilt from this pupil's log records (what the teacher's replay shows).
        *  @returns {boolean} false when there is nothing to go on from (a new route, or right after "Start again") */
       function resumeRun() {
-        var rep = MR.guide.replay(MR.log.forStudent(MR.state.classNo(), { stage: 'guide', route_id: rid }))[rid];
+        var rep = MR.guide.replay(MR.log.forGame(MR.state.classNo(), { stage: 'guide', route_id: rid }))[rid];
         if (!rep || rep.mazeId !== mz.id || !rep.said.length) return false;
         run = rep.run;
         pending = rep.pending;
